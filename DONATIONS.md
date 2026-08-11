@@ -81,7 +81,7 @@ Support can be provided through traditional bank transfer or PayPal.
 
 ### PayPal
 
-> **PayPal:** `[PAYPAL LINK / EMAIL]`
+> **PayPal:** https://www.paypal.com/paypalme/agentflowenterprise`
 
 If you prefer PayPal, please include **IdentityDNA Protocol** in the payment note when possible.
 
