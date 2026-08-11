@@ -1,6 +1,3 @@
-﻿__pycache__/
-*.pyc
-.pytest_cache/
-.hypothesis/
-*.db
-.identitydna/
+
+# Rust SDK
+sdk/rust/target/

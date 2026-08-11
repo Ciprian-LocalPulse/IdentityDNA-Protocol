@@ -112,3 +112,44 @@ Run: `python3 -m pytest tests/property -v`
 
 See `sdk/javascript/README.md` for the full writeup and how to run the
 cross-language demo yourself.
+
+## Phase 3 — Rust SDK + three-way cross-language interop
+
+### Added
+- `sdk/rust/` — a real, working Rust client SDK (`ed25519-dalek`,
+  `x25519-dalek`, `blake3`, `hkdf`), mirroring the Python reference and
+  TypeScript SDK module-for-module: crypto primitives, entropy
+  normalizer, Identity Vector compiler, client-side handshake builder
+  (`ClientSession`). 17 passing tests (`cargo test`).
+- `tests/interop/test_cross_language_parity.py` — extended from a
+  two-way (Python/TypeScript) to a **three-way** interop check:
+  Python↔TypeScript, Python↔Rust, and TypeScript↔Rust are each
+  asserted to produce byte-identical cryptographic digests for the same
+  input. All three pairs pass.
+- `sdk/rust/src/bin/demo_http_client.rs` — a Rust client that completes
+  a real handshake against the Python FastAPI reference server over
+  HTTP, including a genuine Ed25519 signature generated in Rust and
+  verified server-side in Python. Confirmed the same DENY → STEP_UP
+  trust-score progression as the Python and TypeScript demos (shared
+  SQLite persistence).
+
+### Notable: no new digest-parity defects found this time
+Unlike the TypeScript port (two real defects found via interop
+testing, see Phase 1.3 above), the Rust implementation matched the
+Python reference's `iv_digest` exactly on its first successful build
+and run. This is attributed to deliberately applying the two lessons
+from the TypeScript defects *before* writing the Rust code (HKDF-Expand-
+only via `Hkdf::from_prk`, and a single concatenated byte blob for the
+`iv_digest` input) rather than discovering them independently a second
+time. Documented in `sdk/rust/README.md`'s Interoperability section as
+a concrete illustration of why cross-language defect writeups (not just
+"it's fixed now") have reuse value for a third implementation.
+
+### Toolchain note
+This environment's available Rust toolchain (Ubuntu 24.04's `apt`
+package, rustc 1.75.0) predates the Rust 2024 edition (stabilized in
+1.85) that several current crate majors now require. `sdk/rust/Cargo.toml`
+pins affected dependencies to older, still-current-API-compatible
+versions (`ed25519-dalek 1.0.1`, `x25519-dalek 1.1.1`, `blake3 1.3.3`,
+`base64 0.13`, `ureq` instead of `reqwest`). See `sdk/rust/README.md`
+for details if bumping these on a newer toolchain.
